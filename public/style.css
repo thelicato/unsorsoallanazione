@@ -99,7 +99,8 @@ main { padding-bottom: 48px; }
   box-shadow: 5px 5px 0 var(--ink);
 }
 .control { background: var(--purple); }
-.rules { background: var(--pink); }
+.rules { display: flex; flex-direction: column; background: var(--pink); }
+.rules > :not(.rules-scroll) { flex-shrink: 0; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 h2 { font-size: 25px; line-height: 1.15; font-weight: 850; letter-spacing: -.05em; margin: 0; }
 .live-status, .hit-count {
@@ -190,7 +191,65 @@ legend { font-size: 14px; font-weight: 780; margin-bottom: 8px; padding: 0; }
 .control:is([data-mode="live"], [data-mode="loading"]) .play { width: 9px; height: 9px; border: 0; border-radius: 1px; background: currentColor; }
 
 .rules-list, .history { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
-.rules-list { margin-top: 18px; }
+.rules-search {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  margin: 14px 0 10px;
+  padding: 8px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 11px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 16px;
+}
+.rules-search::placeholder { color: var(--muted); }
+.rules-scroll { position: relative; display: flex; flex-direction: column; min-height: 0; }
+.rules-rail {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -16px;
+  width: 14px;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  cursor: pointer;
+  touch-action: none;
+}
+.rules-rail::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 4px;
+  border-radius: 999px;
+  background: #dca9c8;
+}
+.rules-thumb {
+  position: relative;
+  width: 7px;
+  border-radius: 999px;
+  background: #765070;
+  cursor: grab;
+  transition: width 150ms ease, background-color 150ms ease;
+}
+.rules-rail:is(:hover, :active) .rules-thumb {
+  width: 10px;
+  background: var(--ink);
+}
+.rules-rail:active, .rules-rail:active .rules-thumb { cursor: grabbing; }
+.rules-list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  align-content: start;
+  scrollbar-width: none;
+}
+.rules-list::-webkit-scrollbar { display: none; }
+@media (forced-colors: active) {
+  .rules-rail::before { background: GrayText; forced-color-adjust: none; }
+  .rules-rail .rules-thumb { background: CanvasText; forced-color-adjust: none; }
+}
+.rules-list:focus-visible { outline: 3px solid #6f40c1; outline-offset: 3px; }
 .rule {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

@@ -11,7 +11,11 @@ const demo = byId('demo');
 const sources = byId('sources');
 const help = byId('help');
 const error = byId('error');
+const rulesPanel = byId('rules-panel');
+const rulesSearch = byId('rules-search');
 const rulesList = byId('rules');
+const rulesRail = byId('rules-rail');
+const rulesThumb = byId('rules-thumb');
 const add = byId('add');
 const history = byId('history');
 const celebration = byId('celebration');
@@ -66,6 +70,7 @@ let hitCount = 0;
 let editId;
 let waveFrame = 0;
 let lastWavePaint = -Infinity;
+let rulesThumbGrab = .5;
 
 function read(key) {
   try {
@@ -151,8 +156,36 @@ function showError(message) {
   error.hidden = !message;
 }
 
+function updateRulesScroll() {
+  const { scrollTop, scrollHeight, clientHeight } = rulesList;
+  const maxScroll = scrollHeight - clientHeight;
+  rulesRail.hidden = maxScroll <= 0;
+  if (rulesRail.hidden) return;
+
+  const height = Math.min(clientHeight, Math.max(28, clientHeight ** 2 / scrollHeight));
+  const progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
+  rulesThumb.style.height = height + 'px';
+  rulesThumb.style.transform = 'translateY(' + progress * (clientHeight - height) + 'px)';
+}
+
+function moveRulesThumb(event) {
+  if (!rulesRail.hasPointerCapture(event.pointerId)) return;
+
+  const rail = rulesRail.getBoundingClientRect();
+  const thumbHeight = rulesThumb.getBoundingClientRect().height;
+  const travel = rail.height - thumbHeight;
+  if (travel <= 0) return;
+
+  const offset = event.clientY - rail.top - thumbHeight * rulesThumbGrab;
+  rulesList.scrollTop = offset / travel * (rulesList.scrollHeight - rulesList.clientHeight);
+}
+
 function renderRules() {
-  const items = rules.map((rule) => {
+  const query = tokenize(rulesSearch.value).join(' ');
+  const filtered = query ? rules.filter(({ phrase, drink }) =>
+    tokenize(phrase).join(' ').includes(query) || tokenize(drink).join(' ').includes(query)
+  ) : rules;
+  const items = filtered.map((rule) => {
     const item = element('li', 'rule');
     item.dataset.id = rule.id;
     const copy = element('div');
@@ -166,7 +199,11 @@ function renderRules() {
     return item;
   });
   rulesList.replaceChildren(...items);
-  if (!items.length) rulesList.append(element('li', 'empty', 'Aggiungi una parola per iniziare.'));
+  if (!items.length) {
+    const message = rules.length ? 'Nessun risultato.' : 'Aggiungi una parola per iniziare.';
+    rulesList.append(element('li', 'empty', message));
+  }
+  updateRulesScroll();
 }
 
 function openRule(rule) {
@@ -372,6 +409,20 @@ sound.addEventListener('click', () => {
   if (soundEnabled) prepareChime();
 });
 celebrationClose.addEventListener('click', closeCelebration);
+rulesSearch.addEventListener('input', () => {
+  renderRules();
+  rulesList.scrollTop = 0;
+});
+rulesList.addEventListener('scroll', updateRulesScroll, { passive: true });
+rulesRail.addEventListener('pointerdown', (event) => {
+  if (!event.isPrimary || event.button !== 0) return;
+  event.preventDefault();
+  const thumb = rulesThumb.getBoundingClientRect();
+  rulesThumbGrab = event.target === rulesThumb ? (event.clientY - thumb.top) / thumb.height : .5;
+  rulesRail.setPointerCapture(event.pointerId);
+  moveRulesThumb(event);
+});
+rulesRail.addEventListener('pointermove', moveRulesThumb);
 add.addEventListener('click', () => openRule());
 byId('close').addEventListener('click', () => dialog.close());
 deleteButton.addEventListener('click', () => {
@@ -410,5 +461,13 @@ updateSourceHint();
 sound.setAttribute('aria-pressed', soundEnabled);
 renderRules();
 setMode('idle', 'In pausa');
+
+function limitRulesHeight() {
+  rulesPanel.style.maxHeight = control.getBoundingClientRect().height + 'px';
+}
+
+limitRulesHeight();
+new ResizeObserver(limitRulesHeight).observe(control, { box: 'border-box' });
+new ResizeObserver(updateRulesScroll).observe(rulesList);
 
 setTimeout(() => { void loadModel().catch(() => {}); }, 0);

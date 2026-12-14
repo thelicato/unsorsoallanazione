@@ -54,11 +54,17 @@
         </div>
       </section>
 
-      <section class="panel rules" aria-labelledby="rules-title">
+      <section class="panel rules" id="rules-panel" aria-labelledby="rules-title">
         <header class="panel-head">
           <h2 id="rules-title">Parole alcoliche</h2>
         </header>
-        <ul class="rules-list" id="rules"></ul>
+        <input class="rules-search" id="rules-search" type="search" placeholder="Cerca parola o bevuta" aria-label="Cerca parola o bevuta" aria-controls="rules" autocomplete="off">
+        <div class="rules-scroll">
+          <ul class="rules-list" id="rules" tabindex="0" aria-label="Elenco delle parole alcoliche"></ul>
+          <div class="rules-rail" id="rules-rail" aria-hidden="true" hidden>
+            <div class="rules-thumb" id="rules-thumb"></div>
+          </div>
+        </div>
         <button type="button" class="add" id="add"><span aria-hidden="true">+</span> Aggiungi parola</button>
       </section>
     </div>
