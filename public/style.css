@@ -193,7 +193,7 @@ legend { font-size: 14px; font-weight: 780; margin-bottom: 8px; padding: 0; }
 .rules-list { margin-top: 18px; }
 .rule {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 11px;
   min-height: 63px;
@@ -202,15 +202,12 @@ legend { font-size: 14px; font-weight: 780; margin-bottom: 8px; padding: 0; }
   border: 2px solid var(--ink);
   border-radius: 11px;
 }
-.rule-mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 9px; background: var(--yellow); font-size: 17px; }
-.rule:nth-child(3n+2) .rule-mark { background: var(--mint); }
-.rule:nth-child(3n+3) .rule-mark { background: var(--purple); }
 .rule-word, .rule-drink, .hit { overflow-wrap: anywhere; }
 .rule-word { font-size: 16px; font-weight: 830; }
 .rule-drink { margin: 1px 0 0; color: var(--muted); font-size: 13px; }
 .rule[data-hit] { animation: rule-hit 780ms ease-out; }
 @keyframes rule-hit { from { background: var(--yellow); } }
-.edit { min-width: 37px; min-height: 36px; border-radius: 8px; background: transparent; border: 0; font-size: 20px; }
+.edit { min-height: 36px; padding: 0 8px; border-radius: 8px; background: transparent; border: 0; font-size: 13px; font-weight: 750; }
 .edit:hover:not(:disabled) { background: var(--pink); }
 .add { margin-top: 12px; width: 100%; border-style: dashed; background: transparent; }
 .add span { font-size: 17px; margin-right: 3px; }

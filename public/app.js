@@ -152,19 +152,17 @@ function showError(message) {
 }
 
 function renderRules() {
-  const items = rules.map((rule, index) => {
+  const items = rules.map((rule) => {
     const item = element('li', 'rule');
     item.dataset.id = rule.id;
-    const marker = element('span', 'rule-mark', ['✦', '✧', '✷'][index % 3]);
-    marker.setAttribute('aria-hidden', 'true');
     const copy = element('div');
     copy.append(element('div', 'rule-word', rule.phrase), element('p', 'rule-drink', rule.drink));
-    const edit = element('button', 'edit', '✎');
+    const edit = element('button', 'edit', 'Modifica');
     edit.type = 'button';
     edit.disabled = mode !== 'idle';
     edit.setAttribute('aria-label', 'Modifica ' + rule.phrase);
     edit.addEventListener('click', () => openRule(rule));
-    item.append(marker, copy, edit);
+    item.append(copy, edit);
     return item;
   });
   rulesList.replaceChildren(...items);
@@ -286,7 +284,7 @@ async function stopListening(active, message = '') {
 
 async function startListening() {
   if (!rules.length) {
-    showError('Aggiungi almeno una parola d’ordine prima di avviare l’ascolto.');
+    showError('Aggiungi almeno una parola prima di avviare l’ascolto.');
     add.focus();
     return;
   }
