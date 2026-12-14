@@ -333,28 +333,53 @@ dialog input { width: 100%; padding: 10px; border-radius: 8px; background: var(-
 body:has(.celebration[open]) { overflow: hidden; }
 .celebration-close { position: absolute; z-index: 3; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); }
 .celebration-content {
+  --space-top: max(68px, calc(env(safe-area-inset-top) + 52px));
+  --space-bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
+  --card-gap: clamp(7px, min(2vmin, 12dvh / var(--rows, 1)), 18px);
   height: 100%;
+  width: min(100%, 1000px);
+  margin-inline: auto;
   position: relative;
   z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: safe center;
-  justify-items: center;
-  gap: 14px;
-  overflow: auto;
-  padding: 76px 24px 42px;
+  gap: var(--card-gap);
+  overflow: hidden auto;
+  padding: var(--space-top) clamp(12px, 3vw, 36px) var(--space-bottom);
+  container-type: size;
+}
+.celebration-content[data-multiple] {
+  width: min(100%, 1440px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .celebration-hit {
-  width: min(940px, 100%);
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: clamp(4px, 1.6vmin, 14px);
   border: 3px solid var(--ink);
   border-radius: 27px;
-  background: var(--pink);
+  background: var(--card-color, var(--pink));
   box-shadow: 7px 7px 0 var(--ink);
   text-align: center;
   padding: clamp(18px, 5vw, 56px);
   overflow-wrap: anywhere;
   animation: pop 280ms cubic-bezier(.15, .95, .4, 1.17) both;
 }
-.celebration-hit:not(:first-child) { background: var(--mint); }
+.celebration-content[data-multiple] .celebration-hit {
+  --row-space: calc((100cqh - (var(--rows, 1) - 1) * var(--card-gap)) / var(--rows, 1));
+  gap: clamp(3px, min(1.6vmin, var(--row-space) * .06), 14px);
+  padding: clamp(4px, min(2.5vmin, var(--row-space) * .08), 32px) clamp(6px, 2.5vmin, 32px);
+  border-width: 2px;
+  border-radius: clamp(12px, 3vmin, 24px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.celebration-content[data-multiple] .celebration-hit:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - var(--card-gap)) / 2);
+}
 .celebration-hit[data-demo] { border-style: dashed; }
 .celebration-drink {
   margin: 0;
@@ -363,9 +388,20 @@ body:has(.celebration[open]) { overflow: hidden; }
   letter-spacing: -.07em;
   line-height: .96;
 }
-.celebration-hit[data-long] .celebration-drink,
-.celebration-content:has(.celebration-hit:nth-child(2)) .celebration-drink { font-size: clamp(28px, 5.2vw, 72px); }
-.celebration-phrase { margin: 14px 0 0; font-size: clamp(16px, 3vw, 32px); font-weight: 760; }
+.celebration-hit[data-long] .celebration-drink { font-size: clamp(28px, 5.2vw, 72px); }
+.celebration-phrase { margin: 0; font-size: clamp(16px, 3vw, 32px); font-weight: 760; }
+.celebration-content[data-multiple] .celebration-drink {
+  font-size: clamp(15px, min(8cqw, var(--row-space) * .34), 76px);
+  line-height: 1;
+}
+.celebration-content[data-multiple] .celebration-hit[data-long] .celebration-drink {
+  font-size: clamp(14px, min(4.6cqw, var(--row-space) * .16), 48px);
+  letter-spacing: -.045em;
+}
+.celebration-content[data-multiple] .celebration-phrase {
+  font-size: clamp(12px, min(3.6cqw, var(--row-space) * .18), 30px);
+  line-height: 1.2;
+}
 .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .confetti i { position: absolute; top: -25px; left: var(--x); width: 13px; height: 20px; border: 1px solid var(--ink); border-radius: 4px; background: var(--purple); animation: fall 1.4s var(--delay) ease-in both; }
 .confetti i:nth-child(3n+2) { background: var(--mint); border-radius: 50%; }

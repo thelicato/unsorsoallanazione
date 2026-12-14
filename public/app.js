@@ -55,6 +55,10 @@ const messages = {
   NotReadableError: 'La sorgente audio non è accessibile. Controlla i permessi di sistema e riprova.',
 };
 const clock = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const celebrationColors = [
+  'var(--pink)', 'var(--mint)', 'var(--purple)', '#ffe180', '#a9ddff', '#ffa99c',
+  '#d8ef93', '#ffcc89', '#eabaf6', '#89e4dc', '#ffabc8', '#b6c4ff',
+];
 const bars = Array.from({ length: 41 }, () => document.createElement('i'));
 const waveEnvelope = bars.map((_, index) => Math.sin((index / bars.length) * Math.PI) ** 2);
 byId('wave').append(...bars);
@@ -254,6 +258,10 @@ function showCelebration(hits, isDemo) {
   const cards = Array.from(visibleHits.values(), ({ rule, count }) => {
     const drink = rule.drink + (count > 1 ? ' × ' + count : '');
     const card = element('div', 'celebration-hit');
+    const index = rules.findIndex(({ id }) => id === rule.id);
+    const hue = (index * 137.508) % 360;
+    const lightness = 77 + (index % 3) * 5;
+    card.style.setProperty('--card-color', celebrationColors[index] ?? `hsl(${hue} 76% ${lightness}%)`);
     card.toggleAttribute('data-demo', isDemo);
     card.toggleAttribute('data-long', drink.length > 23);
     card.append(
@@ -262,9 +270,13 @@ function showCelebration(hits, isDemo) {
     );
     return card;
   });
+  celebrationContent.toggleAttribute('data-multiple', cards.length > 1);
+  celebrationContent.style.setProperty('--rows', Math.ceil(cards.length / 2));
   celebrationContent.replaceChildren(...cards);
-  celebrationContent.scrollTop = celebrationContent.scrollHeight;
   if (!celebration.open) celebration.showModal();
+  if (celebrationContent.scrollHeight > celebrationContent.clientHeight) {
+    celebrationContent.scrollTop = celebrationContent.scrollHeight;
+  }
   if (soundEnabled) playChime();
 
   const pieces = Array.from({ length: 20 }, (_, index) => {
