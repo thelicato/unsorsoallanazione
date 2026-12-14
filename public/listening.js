@@ -8,7 +8,7 @@ export class ListeningError extends Error {
   }
 }
 
-function loadModel() {
+export function loadModel() {
   pendingModel ??= (async () => {
     const available = await fetch(modelUrl, { method: 'HEAD' });
     if (!available.ok) throw new ListeningError('missing-model');
@@ -122,7 +122,17 @@ export async function listen(source, { signal, onStage, onLevel, onResult, onEnd
       track.addEventListener('ended', onEnd, { once: true, signal });
     }
     onStage('loading-model');
-    context = new AudioContext();
+    const audioStream = new MediaStream([audio]);
+    let input;
+    try {
+      context = new AudioContext({ sampleRate: 16000, latencyHint: 'interactive' });
+      input = context.createMediaStreamSource(audioStream);
+    } catch {
+      if (context) await context.close();
+      signal.throwIfAborted();
+      context = new AudioContext({ latencyHint: 'interactive' });
+      input = context.createMediaStreamSource(audioStream);
+    }
     const [model] = await Promise.all([
       loadModel(),
       context.audioWorklet.addModule('/audio-worklet.js'),
@@ -145,7 +155,6 @@ export async function listen(source, { signal, onStage, onLevel, onResult, onEnd
       }
     });
     recognizer.on('error', () => onEnd(new ListeningError('model-error')));
-    const input = context.createMediaStreamSource(new MediaStream([audio]));
     capture = new AudioWorkletNode(context, 'speech-capture', {
       channelCount: 1,
       channelCountMode: 'explicit',

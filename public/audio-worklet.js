@@ -1,7 +1,9 @@
+const frameLength = Math.round(sampleRate / 40 / 128) * 128;
+
 class SpeechCapture extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.samples = new Float32Array(2048);
+    this.samples = new Float32Array(frameLength);
     this.offset = 0;
     this.port.onmessage = ({ data }) => {
       if (data === 'flush') {
@@ -15,7 +17,7 @@ class SpeechCapture extends AudioWorkletProcessor {
     if (!this.offset) return;
     const samples = this.offset === this.samples.length ? this.samples : this.samples.slice(0, this.offset);
     this.port.postMessage({ samples }, [samples.buffer]);
-    this.samples = new Float32Array(2048);
+    this.samples = new Float32Array(frameLength);
     this.offset = 0;
   }
 

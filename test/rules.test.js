@@ -14,8 +14,9 @@ test('normalizes punctuation and accents without matching substrings', () => {
 test('counts distinct repetitions without repeating confirmed partial matches', () => {
   const match = createMatcher([peace]);
   assert.deepEqual(match('pace', { now: 0 }), []);
-  assert.deepEqual(match('pace pace', { now: 550 }), [{ rule: peace, count: 1 }]);
-  assert.deepEqual(match('pace pace', { final: true, now: 600 }), [{ rule: peace, count: 1 }]);
+  assert.deepEqual(match('pace', { now: 120 }), []);
+  assert.deepEqual(match('pace pace', { now: 240 }), [{ rule: peace, count: 1 }]);
+  assert.deepEqual(match('pace pace', { final: true, now: 300 }), [{ rule: peace, count: 1 }]);
   assert.deepEqual(match('pace', { final: true, now: 1200 }), [{ rule: peace, count: 1 }]);
 });
 

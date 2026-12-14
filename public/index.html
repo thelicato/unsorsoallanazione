@@ -3,43 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10141e">
+  <meta name="theme-color" content="#fff4e3">
   <meta name="description" content="Il gioco del discorso di fine anno con riconoscimento vocale in locale.">
-  <title>Mattarellum · Il brindisi di fine anno</title>
+  <title>Mattarellum</title>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="shell masthead-inner">
-      <a class="brand" href="/" aria-label="Mattarellum, pagina iniziale">
-        <span class="brand-mark" aria-hidden="true">✦</span> Mattarellum<span class="brand-period">.</span>
-      </a>
-      <span class="local"><i aria-hidden="true"></i> Tutto in locale</span>
+      <h1 class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Mattarellum</h1>
+      <button class="sound-toggle" type="button" id="sound" aria-label="Suono" aria-pressed="true">
+        <span class="sound-icon" aria-hidden="true">♪</span><span class="sound-label" aria-hidden="true">Suono</span>
+      </button>
     </div>
   </header>
 
   <main class="shell">
-    <section class="intro" aria-labelledby="game-title">
-      <div>
-        <p class="eyebrow"><span aria-hidden="true">✦</span> LA NOTTE DEL 31 DICEMBRE</p>
-        <h1 id="game-title">Il Presidente parla.<br><em>Tu brindi!</em></h1>
-        <p class="intro-copy">Scegli le parole d’ordine, sintonizzati sul discorso<br class="desktop-break"> e aspetta il momento giusto per alzare il bicchiere.</p>
-      </div>
-      <div class="dial" aria-hidden="true">
-        <span class="dial-orbit"></span>
-        <span class="dial-face"><span class="dial-signal">✦</span></span>
-        <span class="dial-star dial-star-big">✦</span>
-        <span class="dial-star dial-star-small">✧</span>
-        <span class="dial-star dial-star-bottom">✦</span>
-        <span class="dial-caption">31 DIC <i></i> FINE ANNO</span>
-      </div>
-    </section>
-
     <div class="board">
       <section class="panel control" id="control" aria-labelledby="listening-title">
         <header class="panel-head">
-          <h2 id="listening-title">In ascolto</h2>
+          <h2 id="listening-title">Ascolto</h2>
           <span class="live-status" id="status"><i aria-hidden="true"></i><span>In pausa</span></span>
         </header>
         <div class="display">
@@ -62,7 +46,7 @@
             </label>
           </div>
         </fieldset>
-        <p class="source-hint" id="help">Scegli la scheda del discorso e attiva la condivisione dell’audio.</p>
+        <p class="source-hint" id="help">Seleziona la scheda del discorso e spunta «Condividi audio».</p>
         <p class="error" id="error" role="alert" hidden></p>
         <div class="controls">
           <button type="button" class="primary" id="start"><span class="play" aria-hidden="true"></span><span>Avvia ascolto</span></button>
@@ -73,9 +57,7 @@
       <section class="panel rules" aria-labelledby="rules-title">
         <header class="panel-head">
           <h2 id="rules-title">Parole d’ordine</h2>
-          <span class="rule-count" id="rule-count"></span>
         </header>
-        <p class="section-copy">A ogni parola la sua bevuta.</p>
         <ul class="rules-list" id="rules"></ul>
         <button type="button" class="add" id="add"><span aria-hidden="true">+</span> Aggiungi parola</button>
       </section>
@@ -84,16 +66,19 @@
     <section class="panel timeline" aria-labelledby="history-title">
       <header class="panel-head">
         <h2 id="history-title">Ultimi brindisi</h2>
-        <span class="rule-count" id="hit-count">0</span>
+        <span class="hit-count" id="hit-count">0</span>
       </header>
-      <p class="empty" id="history-empty">Le parole riconosciute appariranno qui.</p>
+      <p class="empty" id="history-empty">Nessun brindisi.</p>
       <ol id="history" class="history"></ol>
       <button type="button" class="text-button" id="clear" hidden>Svuota cronologia</button>
     </section>
-    <footer><span>✦ MATTARELLUM</span><span>Il brindisi del 31 dicembre</span></footer>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-atomic="true"></div>
+  <dialog id="celebration" class="celebration" aria-label="Brindisi">
+    <button class="close celebration-close" id="close-celebration" type="button" aria-label="Chiudi avviso">×</button>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="celebration-content" id="celebration-content" role="status" aria-atomic="true"></div>
+  </dialog>
   <dialog id="rule-dialog">
     <form id="rule-form">
       <div class="panel-head">

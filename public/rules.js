@@ -12,7 +12,7 @@ function findMatches(tokens, boundary, phrase) {
   return count;
 }
 
-const holdTime = 500;
+const holdTime = 200;
 
 export function createMatcher(rules) {
   const entries = rules.map((rule) => ({
@@ -23,12 +23,17 @@ export function createMatcher(rules) {
   })).filter((entry) => entry.phrase.length);
   const tailLength = Math.max(0, ...entries.map((entry) => entry.phrase.length - 1));
   let tail = [];
+  let previousText;
+  let tokens;
 
   return (text, { final, now = performance.now() }) => {
-    const tokens = tail.concat(tokenize(text));
+    const changed = text !== previousText;
+    if (changed) tokens = tail.concat(tokenize(text));
+    previousText = text;
     const hits = [];
     for (const entry of entries) {
-      const count = findMatches(tokens, tail.length, entry.phrase);
+      if (changed) entry.count = findMatches(tokens, tail.length, entry.phrase);
+      const { count } = entry;
       if (entry.observed.length > count) entry.observed.length = count;
       while (entry.observed.length < count) entry.observed.push(now);
 
@@ -44,7 +49,10 @@ export function createMatcher(rules) {
       }
     }
 
-    if (final) tail = tailLength ? tokens.slice(-tailLength) : [];
+    if (final) {
+      tail = tailLength ? tokens.slice(-tailLength) : [];
+      previousText = undefined;
+    }
     return hits;
   };
 }

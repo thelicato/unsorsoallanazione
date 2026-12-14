@@ -1,5 +1,6 @@
-import { listen } from './listening.js';
+import { listen, loadModel } from './listening.js';
 import { createMatcher, tokenize } from './rules.js';
+import { playChime, prepareChime } from './chime.js';
 
 const byId = (id) => document.getElementById(id);
 const control = byId('control');
@@ -13,7 +14,11 @@ const error = byId('error');
 const rulesList = byId('rules');
 const add = byId('add');
 const history = byId('history');
-const toast = byId('toast');
+const celebration = byId('celebration');
+const celebrationContent = byId('celebration-content');
+const celebrationClose = byId('close-celebration');
+const confetti = byId('confetti');
+const sound = byId('sound');
 const dialog = byId('rule-dialog');
 const form = byId('rule-form');
 const phraseInput = byId('phrase');
@@ -23,14 +28,15 @@ const deleteButton = byId('delete');
 
 const ruleStorage = 'mattarellum.rules';
 const sourceStorage = 'mattarellum.source';
+const soundStorage = 'mattarellum.sound';
 const examples = [
   { id: 'peace', phrase: 'Pace', drink: '1 sorso' },
   { id: 'italy', phrase: 'Italia', drink: '2 sorsi' },
   { id: 'young', phrase: 'Giovani', drink: 'Un brindisi' },
 ];
 const hints = {
-  microphone: 'Consenti l’accesso al microfono e avvicina il dispositivo alla TV.',
-  device: 'Scegli la scheda del discorso e attiva la condivisione dell’audio.',
+  microphone: '',
+  device: 'Seleziona la scheda del discorso e spunta «Condividi audio».',
 };
 const messages = {
   'missing-model': 'Manca il modello italiano. Esegui npm run setup:model e riprova.',
@@ -46,16 +52,20 @@ const messages = {
 };
 const clock = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const bars = Array.from({ length: 41 }, () => document.createElement('i'));
+const waveEnvelope = bars.map((_, index) => Math.sin((index / bars.length) * Math.PI) ** 2);
 byId('wave').append(...bars);
 
 let rules = loadRules();
 let mode = 'idle';
 let session;
 let demoTimer;
-let toastTimer;
+let celebrationTimer;
+const visibleHits = new Map();
+let soundEnabled = read(soundStorage) !== 'off';
 let hitCount = 0;
 let editId;
 let waveFrame = 0;
+let lastWavePaint = -Infinity;
 
 function read(key) {
   try {
@@ -115,11 +125,13 @@ function setMode(next, label) {
 }
 
 function paintWave(level = 0) {
+  const now = performance.now();
+  if (mode !== 'idle' && now - lastWavePaint < 50) return;
+  lastWavePaint = now;
   waveFrame += 1;
   bars.forEach((bar, index) => {
-    const envelope = Math.sin((index / bars.length) * Math.PI) ** 2;
     const texture = .3 + .7 * Math.abs(Math.sin(index * 2.17 + waveFrame * .65));
-    const height = .08 + envelope * (.13 + level * texture * .78);
+    const height = .08 + waveEnvelope[index] * (.13 + level * texture * .78);
     bar.style.transform = 'scaleY(' + height + ')';
   });
 }
@@ -128,13 +140,18 @@ function selectedSource() {
   return sources.querySelector('input:checked').value;
 }
 
+function updateSourceHint() {
+  const hint = hints[selectedSource()];
+  help.textContent = hint;
+  help.hidden = !hint;
+}
+
 function showError(message) {
   error.textContent = message;
   error.hidden = !message;
 }
 
 function renderRules() {
-  byId('rule-count').textContent = rules.length === 1 ? '1 regola' : rules.length + ' regole';
   const items = rules.map((rule, index) => {
     const item = element('li', 'rule');
     item.dataset.id = rule.id;
@@ -171,17 +188,54 @@ function saveRules() {
   renderRules();
 }
 
+function closeCelebration() {
+  clearTimeout(celebrationTimer);
+  if (celebration.open) celebration.close();
+}
+
+function showCelebration(hits, isDemo) {
+  if (!celebration.open) visibleHits.clear();
+  for (const { rule, count } of hits) {
+    const previous = visibleHits.get(rule.id)?.count ?? 0;
+    visibleHits.set(rule.id, { rule, count: previous + count });
+  }
+
+  const cards = Array.from(visibleHits.values(), ({ rule, count }) => {
+    const drink = rule.drink + (count > 1 ? ' × ' + count : '');
+    const card = element('div', 'celebration-hit');
+    card.toggleAttribute('data-demo', isDemo);
+    card.toggleAttribute('data-long', drink.length > 23);
+    card.append(
+      element('p', 'celebration-drink', drink),
+      element('p', 'celebration-phrase', (isDemo ? 'Demo · ' : '') + '«' + rule.phrase + '»'),
+    );
+    return card;
+  });
+  celebrationContent.replaceChildren(...cards);
+  celebrationContent.scrollTop = celebrationContent.scrollHeight;
+  if (!celebration.open) celebration.showModal();
+  if (soundEnabled) playChime();
+
+  const pieces = Array.from({ length: 20 }, (_, index) => {
+    const piece = element('i');
+    piece.style.setProperty('--x', (index * 5 + Math.random() * 4) + '%');
+    piece.style.setProperty('--delay', (Math.random() * 280) + 'ms');
+    piece.style.setProperty('--drift', (Math.random() * 160 - 80) + 'px');
+    return piece;
+  });
+  confetti.replaceChildren(...pieces);
+  clearTimeout(celebrationTimer);
+  celebrationTimer = setTimeout(closeCelebration, 3400);
+}
+
 function celebrate(hits, isDemo) {
   if (!hits.length) return;
+  showCelebration(hits, isDemo);
   const stamp = new Date();
-  const card = element('div', 'toast-card');
-  card.append(element('p', 'toast-title', isDemo ? 'Brindisi di prova!' : 'Si brinda!'));
-  const lines = element('div', 'toast-lines');
 
   for (const { rule, count } of hits) {
     const phrase = '«' + rule.phrase + '»';
     const drink = rule.drink + (count > 1 ? ' × ' + count : '');
-    lines.append(element('p', '', drink + ' · ' + phrase));
 
     const item = element('li', 'hit');
     const time = element('time', '', clock.format(stamp));
@@ -197,16 +251,6 @@ function celebrate(hits, isDemo) {
     if (row) requestAnimationFrame(() => row.setAttribute('data-hit', ''));
   }
 
-  for (const symbol of ['✦', '✧']) {
-    const spark = element('span', 'toast-spark', symbol);
-    spark.setAttribute('aria-hidden', 'true');
-    card.append(spark);
-  }
-  card.append(lines);
-  toast.replaceChildren(card);
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.replaceChildren(), 4500);
-
   byId('hit-count').textContent = hitCount;
   byId('history-empty').hidden = true;
   byId('clear').hidden = false;
@@ -214,11 +258,12 @@ function celebrate(hits, isDemo) {
 
 function displayText(text) {
   const words = text.trim().split(/\s+/u);
-  transcript.textContent = (words.length > 22 ? '… ' : '') + words.slice(-22).join(' ');
+  const line = (words.length > 22 ? '… ' : '') + words.slice(-22).join(' ');
+  if (transcript.textContent !== line) transcript.textContent = line;
 }
 
 function handleResult(match, text, final, isDemo = false) {
-  if (text.trim()) displayText(text);
+  if (text) displayText(text);
   celebrate(match(text, { final }), isDemo);
 }
 
@@ -247,6 +292,7 @@ async function startListening() {
   }
 
   showError('');
+  if (soundEnabled) prepareChime();
   transcript.textContent = 'In attesa della sorgente audio…';
   setMode('loading', 'In attesa');
   const controller = new AbortController();
@@ -288,6 +334,7 @@ function startDemo() {
     return;
   }
   showError('');
+  if (soundEnabled) prepareChime();
   const sample = rules.slice(0, 3);
   const match = createMatcher(rules);
   let frame = 0;
@@ -317,10 +364,16 @@ start.addEventListener('click', () => {
 demo.addEventListener('click', () => { if (mode === 'demo') stopDemo(); else startDemo(); });
 sources.addEventListener('change', () => {
   showError('');
-  const source = selectedSource();
-  help.textContent = hints[source];
-  persist(sourceStorage, source);
+  updateSourceHint();
+  persist(sourceStorage, selectedSource());
 });
+sound.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  sound.setAttribute('aria-pressed', soundEnabled);
+  persist(soundStorage, soundEnabled ? 'on' : 'off');
+  if (soundEnabled) prepareChime();
+});
+celebrationClose.addEventListener('click', closeCelebration);
 add.addEventListener('click', () => openRule());
 byId('close').addEventListener('click', () => dialog.close());
 deleteButton.addEventListener('click', () => {
@@ -355,6 +408,9 @@ const preferredSource = read(sourceStorage);
 if (Object.hasOwn(hints, preferredSource)) {
   sources.querySelector('input[value="' + preferredSource + '"]').checked = true;
 }
-help.textContent = hints[selectedSource()];
+updateSourceHint();
+sound.setAttribute('aria-pressed', soundEnabled);
 renderRules();
 setMode('idle', 'In pausa');
+
+setTimeout(() => { void loadModel().catch(() => {}); }, 0);
