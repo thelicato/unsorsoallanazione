@@ -28,7 +28,7 @@ const form = byId('rule-form');
 const phraseInput = byId('phrase');
 const drinkInput = byId('drink');
 const formError = byId('form-error');
-const deleteButton = byId('delete');
+const deleteDialog = byId('delete-dialog');
 
 const ruleStorage = 'mattarellum.rules';
 const sourceStorage = 'mattarellum.source';
@@ -68,6 +68,7 @@ const visibleHits = new Map();
 let soundEnabled = read(soundStorage) !== 'off';
 let hitCount = 0;
 let editId;
+let deleteId;
 let waveFrame = 0;
 let lastWavePaint = -Infinity;
 let rulesThumbGrab = .5;
@@ -180,6 +181,19 @@ function moveRulesThumb(event) {
   rulesList.scrollTop = offset / travel * (rulesList.scrollHeight - rulesList.clientHeight);
 }
 
+function ruleAction(icon, label, action) {
+  const button = element('button', 'rule-action');
+  button.type = 'button';
+  button.disabled = mode !== 'idle';
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  const glyph = element('span', 'rule-icon icon-' + icon);
+  glyph.setAttribute('aria-hidden', 'true');
+  button.append(glyph);
+  button.addEventListener('click', action);
+  return button;
+}
+
 function renderRules() {
   const query = tokenize(rulesSearch.value).join(' ');
   const filtered = query ? rules.filter(({ phrase, drink }) =>
@@ -190,12 +204,16 @@ function renderRules() {
     item.dataset.id = rule.id;
     const copy = element('div');
     copy.append(element('div', 'rule-word', rule.phrase), element('p', 'rule-drink', rule.drink));
-    const edit = element('button', 'edit', 'Modifica');
-    edit.type = 'button';
-    edit.disabled = mode !== 'idle';
-    edit.setAttribute('aria-label', 'Modifica ' + rule.phrase);
-    edit.addEventListener('click', () => openRule(rule));
-    item.append(copy, edit);
+    const actions = element('div', 'rule-actions');
+    actions.append(
+      ruleAction('edit', 'Modifica ' + rule.phrase, () => openRule(rule)),
+      ruleAction('trash', 'Elimina ' + rule.phrase, () => {
+        deleteId = rule.id;
+        byId('delete-message').textContent = 'Vuoi eliminare «' + rule.phrase + '»?';
+        deleteDialog.showModal();
+      }),
+    );
+    item.append(copy, actions);
     return item;
   });
   rulesList.replaceChildren(...items);
@@ -212,14 +230,12 @@ function openRule(rule) {
   phraseInput.value = rule?.phrase ?? '';
   drinkInput.value = rule?.drink ?? '';
   formError.hidden = true;
-  deleteButton.hidden = !rule;
   dialog.showModal();
   phraseInput.focus();
 }
 
 function saveRules() {
   persist(ruleStorage, JSON.stringify(rules));
-  dialog.close();
   renderRules();
 }
 
@@ -425,9 +441,11 @@ rulesRail.addEventListener('pointerdown', (event) => {
 rulesRail.addEventListener('pointermove', moveRulesThumb);
 add.addEventListener('click', () => openRule());
 byId('close').addEventListener('click', () => dialog.close());
-deleteButton.addEventListener('click', () => {
-  rules = rules.filter((rule) => rule.id !== editId);
+byId('confirm-delete').addEventListener('click', () => {
+  rules = rules.filter((rule) => rule.id !== deleteId);
+  deleteDialog.close();
   saveRules();
+  rulesSearch.focus({ preventScroll: true });
 });
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -443,6 +461,7 @@ form.addEventListener('submit', (event) => {
 
   const rule = { id: editId ?? crypto.randomUUID(), phrase, drink };
   rules = editId ? rules.map((item) => item.id === editId ? rule : item) : [...rules, rule];
+  dialog.close();
   saveRules();
 });
 byId('clear').addEventListener('click', () => {

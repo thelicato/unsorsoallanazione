@@ -266,8 +266,31 @@ legend { font-size: 14px; font-weight: 780; margin-bottom: 8px; padding: 0; }
 .rule-drink { margin: 1px 0 0; color: var(--muted); font-size: 13px; }
 .rule[data-hit] { animation: rule-hit 780ms ease-out; }
 @keyframes rule-hit { from { background: var(--yellow); } }
-.edit { min-height: 36px; padding: 0 8px; border-radius: 8px; background: transparent; border: 0; font-size: 13px; font-weight: 750; }
-.edit:hover:not(:disabled) { background: var(--pink); }
+.rule-actions { display: flex; gap: 2px; }
+.rule-action { display: grid; place-items: center; width: 38px; height: 40px; padding: 0; border-radius: 8px; background: transparent; border: 0; }
+.rule-action:hover:not(:disabled) { background: var(--pink); }
+.rule-icon { position: relative; display: block; width: 18px; height: 18px; }
+.icon-edit::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0;
+  background: linear-gradient(90deg, currentColor 75%, transparent 75% 82%, currentColor 82%);
+  clip-path: polygon(0 50%, 25% 0, 100% 0, 100% 100%, 25% 100%);
+  transform: rotate(-45deg);
+}
+.icon-trash { color: var(--error); background: linear-gradient(currentColor, currentColor) center 5px / 15px 2px no-repeat; }
+.icon-trash::before, .icon-trash::after { content: ''; position: absolute; }
+.icon-trash::before { inset: 2px 6px 12px; border: 1.5px solid; border-bottom: 0; border-radius: 2px 2px 0 0; }
+.icon-trash::after {
+  inset: 7px 4px 1px;
+  border: 1.5px solid;
+  border-top: 0;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(currentColor, currentColor) center / 1px 5px no-repeat;
+}
+@media (forced-colors: active) {
+  .rule-icon { color: ButtonText; forced-color-adjust: none; }
+}
 .add { margin-top: 12px; width: 100%; border-style: dashed; background: transparent; }
 .add span { font-size: 17px; margin-right: 3px; }
 
@@ -281,13 +304,15 @@ legend { font-size: 14px; font-weight: 780; margin-bottom: 8px; padding: 0; }
 .text-button { border: 0; background: transparent; padding: 9px 0; text-decoration: underline; font-size: 13px; }
 #clear { margin-top: 6px; }
 
-#rule-dialog { width: min(440px, calc(100% - 38px)); background: var(--pink); }
+#rule-dialog, #delete-dialog { width: min(440px, calc(100% - 38px)); background: var(--pink); }
 dialog::backdrop { background: #271d338c; }
 dialog form > label { display: block; font-size: 14px; font-weight: 760; margin: 16px 0 6px; }
 dialog input { width: 100%; padding: 10px; border-radius: 8px; background: var(--cream); color: var(--ink); border: 2px solid var(--ink); }
 .close { width: 42px; height: 42px; padding: 0; border: 2px solid var(--ink); border-radius: 10px; font-size: 26px; line-height: 1; }
 .form-actions { margin-top: 20px; justify-content: flex-end; gap: 16px; }
-.delete { color: var(--error); }
+#delete-message { overflow-wrap: anywhere; }
+.secondary.danger { background: var(--error); color: var(--cream); }
+.secondary.danger:hover { background: #70192e; }
 
 .celebration {
   inset: 0;
