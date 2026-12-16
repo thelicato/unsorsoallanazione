@@ -1,6 +1,8 @@
-<img src="public/favicon.png" width="64" height="64" align="right" alt="">
+<p align="center">
+  <img src="docs/logo.png" width="200" height="200" alt="">
+</p>
 
-# Un sorso alla nazione
+<h1 align="center">Un sorso alla nazione</h1>
 
 Il gioco alcolico del discorso di fine anno del Presidente della Repubblica. Abbina una bevuta a una parola o a una frase e lascia che l’app ascolti il discorso. Quando riconosce una delle parole scelte, ti avvisa e registra la bevuta.
 
