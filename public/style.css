@@ -33,11 +33,17 @@ button:focus-visible, input:focus-visible { outline: 3px solid #6f40c1; outline-
 .shell { width: min(1050px, calc(100% - 64px)); margin-inline: auto; }
 .site-footer {
   padding-block: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 16px;
   color: var(--muted);
   font-size: 13px;
   text-align: center;
 }
 .site-footer a { color: inherit; font-weight: 750; text-underline-offset: .15em; }
+.site-footer .text-button { font-weight: 750; text-underline-offset: .15em; }
 .masthead-inner { min-height: 126px; padding-block: 16px; display: flex; justify-content: space-between; align-items: center; gap: 18px; }
 
 .brand {
@@ -331,6 +337,17 @@ legend { font-size: 14px; font-weight: 780; margin-bottom: 8px; padding: 0; }
 #clear { margin-top: 6px; }
 
 #rule-dialog, #delete-dialog { width: min(440px, calc(100% - 38px)); background: var(--pink); }
+#privacy-dialog {
+  width: min(600px, calc(100% - 38px));
+  max-height: calc(100dvh - 38px);
+  padding: clamp(16px, 4vw, 24px);
+}
+#privacy-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px; }
+.privacy-content { overflow: auto; overscroll-behavior: contain; line-height: 1.5; }
+.privacy-content h3 { margin: 16px 0 4px; font-size: 15px; }
+.privacy-content h3:first-child { margin-top: 0; }
+.privacy-content p { margin: 0 0 8px; font-size: 14px; }
+.privacy-content a { color: inherit; overflow-wrap: anywhere; }
 dialog::backdrop { background: #271d338c; }
 dialog form > label { display: block; font-size: 14px; font-weight: 760; margin: 16px 0 6px; }
 dialog input { width: 100%; padding: 10px; border-radius: 8px; background: var(--cream); color: var(--ink); border: 2px solid var(--ink); }

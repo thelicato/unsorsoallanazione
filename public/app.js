@@ -463,6 +463,7 @@ rulesSearch.addEventListener('input', () => {
 });
 add.addEventListener('click', () => openRule());
 byId('close').addEventListener('click', () => dialog.close());
+byId('open-privacy').addEventListener('click', () => byId('privacy-dialog').showModal());
 byId('confirm-delete').addEventListener('click', () => {
   rules = rules.filter((rule) => rule.id !== deleteId);
   deleteDialog.close();
