@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 
 const files = {
   '/': ['index.html', 'text/html'],
+  '/favicon.png': ['favicon.png', 'image/png'],
   '/app.js': ['app.js', 'text/javascript'],
   '/chime.js': ['chime.js', 'text/javascript'],
   '/listening.js': ['listening.js', 'text/javascript'],

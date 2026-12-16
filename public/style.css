@@ -32,38 +32,38 @@ button:focus-visible, input:focus-visible { outline: 3px solid #6f40c1; outline-
 [hidden] { display: none !important; }
 .shell { width: min(1050px, calc(100% - 64px)); margin-inline: auto; }
 main { padding-bottom: 48px; }
-.masthead-inner { min-height: 126px; display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+.masthead-inner { min-height: 126px; padding-block: 16px; display: flex; justify-content: space-between; align-items: center; gap: 18px; }
 
 .brand {
-  margin: 0;
   display: flex;
   align-items: center;
   gap: 17px;
+}
+.brand-name {
+  margin: 0;
   font-size: clamp(35px, 7vw, 72px);
   font-weight: 900;
   letter-spacing: -.08em;
   line-height: 1;
+  text-wrap: balance;
 }
-.brand-name { text-wrap: balance; }
+.brand-description {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: clamp(13px, 2vw, 16px);
+  font-weight: 650;
+  line-height: 1.3;
+}
 .brand-mark {
   flex: none;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
   width: 56px;
-  aspect-ratio: 1;
-  border: 2px solid var(--ink);
-  border-radius: 17px;
-  background: var(--orange);
-  box-shadow: 3px 3px 0 var(--ink);
+  height: auto;
+  filter: drop-shadow(3px 3px 0 var(--ink));
   rotate: -9deg;
 }
-.brand-mark i { width: 5px; height: 13px; border-radius: 99px; background: var(--ink); }
-.brand-mark i:nth-child(2) { height: 26px; }
-.brand-mark i:nth-child(3) { height: 17px; }
 .sound-toggle {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   gap: 7px;
@@ -443,11 +443,9 @@ body:has(.celebration[open]) { overflow: hidden; }
 }
 @media (max-width: 620px) {
   .masthead-inner { min-height: 86px; }
-  .brand { gap: 10px; font-size: clamp(26px, 7vw, 42px); }
-  .brand-mark { width: 35px; border-radius: 10px; gap: 3px; }
-  .brand-mark i { width: 4px; height: 10px; }
-  .brand-mark i:nth-child(2) { height: 17px; }
-  .brand-mark i:nth-child(3) { height: 12px; }
+  .brand { gap: 10px; }
+  .brand-name { font-size: clamp(26px, 7vw, 42px); }
+  .brand-mark { width: 38px; }
   .board { grid-template-columns: minmax(0, 1fr); }
   .timeline { margin-top: 16px; }
   .sound-label { display: none; }

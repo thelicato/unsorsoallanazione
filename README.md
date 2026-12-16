@@ -12,7 +12,7 @@ npm run setup:model
 npm start
 ```
 
-Apri [Un sorso alla nazione](http://127.0.0.1:3210). Internet serve per installare le dipendenze e scaricare il modello italiano (circa 48 MB, una sola volta). Da quel momento l’app può funzionare offline. Il browser prepara il modello [Vosk](https://alphacephei.com/vosk/models) all’apertura della pagina e lo usa per trascrivere l’audio in un Worker WebAssembly. L’audio e la trascrizione restano sul dispositivo. Il browser salva le regole e le preferenze per la sorgente e il suono. La cronologia dura fino alla chiusura o al ricaricamento della pagina.
+Dopo l’avvio, apri nel browser l’indirizzo indicato nel terminale. Internet serve per installare le dipendenze e scaricare il modello italiano (circa 48 MB, una sola volta). Da quel momento l’app può funzionare offline. Il browser prepara il modello [Vosk](https://alphacephei.com/vosk/models) all’apertura della pagina e lo usa per trascrivere l’audio in un Worker WebAssembly. L’audio e la trascrizione restano sul dispositivo. Il browser salva le regole e le preferenze per la sorgente e il suono. La cronologia dura fino alla chiusura o al ricaricamento della pagina.
 
 ## Sorgenti audio
 
