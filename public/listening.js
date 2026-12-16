@@ -1,4 +1,5 @@
-const modelUrl = new URL('/models/italian.tar.gz', location.href);
+const modelUrl = new URL('./models/italian.tar.gz', import.meta.url);
+const audioWorkletUrl = new URL('./audio-worklet.js', import.meta.url);
 let pendingModel;
 
 export class ListeningError extends Error {
@@ -12,7 +13,7 @@ export function loadModel() {
   pendingModel ??= (async () => {
     const available = await fetch(modelUrl, { method: 'HEAD' });
     if (!available.ok) throw new ListeningError('missing-model');
-    await import('/vosk.js');
+    await import('./vosk.js');
     const model = new globalThis.Vosk.Model(modelUrl.href, -2);
 
     try {
@@ -135,7 +136,7 @@ export async function listen(source, { signal, onStage, onLevel, onResult, onEnd
     }
     const [model] = await Promise.all([
       loadModel(),
-      context.audioWorklet.addModule('/audio-worklet.js'),
+      context.audioWorklet.addModule(audioWorkletUrl),
       context.resume(),
     ]);
     signal.throwIfAborted();

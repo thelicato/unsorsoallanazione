@@ -2,6 +2,7 @@
   "name": "unsorsoallanazione",
   "version": "1.0.0",
   "scripts": {
+    "build": "node scripts/build-site.mjs",
     "test": "node test/rules.test.js",
     "start": "node server.mjs",
     "setup:model": "node scripts/setup-model.mjs"
