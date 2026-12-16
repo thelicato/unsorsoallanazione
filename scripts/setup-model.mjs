@@ -13,7 +13,7 @@ if (existsSync(archive)) {
   console.log('The Italian model is already installed.');
 } else {
   await mkdir(destination, { recursive: true });
-  const scratch = await mkdtemp(join(tmpdir(), 'mattarellum-'));
+  const scratch = await mkdtemp(join(tmpdir(), 'unsorsoallanazione-'));
   const staging = await mkdtemp(join(destination, '.setup-'));
 
   try {

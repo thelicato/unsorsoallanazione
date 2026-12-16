@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff4e3">
-  <meta name="description" content="Il gioco del discorso di fine anno con riconoscimento vocale in locale.">
-  <title>Mattarellum</title>
+  <meta name="description" content="Il gioco alcolico del discorso di fine anno con riconoscimento vocale in locale.">
+  <title>Un sorso alla nazione</title>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="shell masthead-inner">
-      <h1 class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Mattarellum</h1>
+      <h1 class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> <span class="brand-name">Un sorso alla nazione</span></h1>
       <button class="sound-toggle" type="button" id="sound" aria-label="Suono" aria-pressed="true">
         <span class="sound-icon" aria-hidden="true">♪</span><span class="sound-label" aria-hidden="true">Suono</span>
       </button>
@@ -59,10 +59,10 @@
           <h2 id="rules-title">Parole alcoliche</h2>
         </header>
         <input class="rules-search" id="rules-search" type="search" placeholder="Cerca parola o bevuta" aria-label="Cerca parola o bevuta" aria-controls="rules" autocomplete="off">
-        <div class="rules-scroll">
-          <ul class="rules-list" id="rules" tabindex="0" aria-label="Elenco delle parole alcoliche"></ul>
-          <div class="rules-rail" id="rules-rail" aria-hidden="true" hidden>
-            <div class="rules-thumb" id="rules-thumb"></div>
+        <div class="scroll-area">
+          <ul class="scroll-list" id="rules" tabindex="0" aria-label="Elenco delle parole alcoliche"></ul>
+          <div class="scroll-rail" id="rules-rail" aria-hidden="true" hidden>
+            <div class="scroll-thumb"></div>
           </div>
         </div>
         <button type="button" class="add" id="add"><span aria-hidden="true">+</span> Aggiungi parola</button>
@@ -75,7 +75,12 @@
         <span class="hit-count" id="hit-count">0</span>
       </header>
       <p class="empty" id="history-empty">Nessuna bevuta.</p>
-      <ol id="history" class="history"></ol>
+      <div class="scroll-area history-scroll" id="history-scroll" hidden>
+        <ol class="scroll-list history" id="history" tabindex="0" aria-labelledby="history-title"></ol>
+        <div class="scroll-rail" id="history-rail" aria-hidden="true" hidden>
+          <div class="scroll-thumb"></div>
+        </div>
+      </div>
       <button type="button" class="text-button" id="clear" hidden>Svuota cronologia</button>
     </section>
   </main>

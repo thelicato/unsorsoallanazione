@@ -1,5 +1,5 @@
 {
-  "name": "mattarellum",
+  "name": "unsorsoallanazione",
   "version": "1.0.0",
   "scripts": {
     "test": "node test/rules.test.js",

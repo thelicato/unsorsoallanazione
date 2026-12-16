@@ -14,10 +14,11 @@ const error = byId('error');
 const rulesPanel = byId('rules-panel');
 const rulesSearch = byId('rules-search');
 const rulesList = byId('rules');
-const rulesRail = byId('rules-rail');
-const rulesThumb = byId('rules-thumb');
 const add = byId('add');
 const history = byId('history');
+const historyScroll = byId('history-scroll');
+const updateRulesScroll = attachScrollbar(rulesList, byId('rules-rail'));
+const updateHistoryScroll = attachScrollbar(history, byId('history-rail'));
 const celebration = byId('celebration');
 const celebrationContent = byId('celebration-content');
 const celebrationClose = byId('close-celebration');
@@ -30,6 +31,7 @@ const drinkInput = byId('drink');
 const formError = byId('form-error');
 const deleteDialog = byId('delete-dialog');
 
+// Keep the original keys so saved rules and preferences survive the rename.
 const ruleStorage = 'mattarellum.rules';
 const sourceStorage = 'mattarellum.source';
 const soundStorage = 'mattarellum.sound';
@@ -46,7 +48,7 @@ const messages = {
   'missing-model': 'Manca il modello italiano. Esegui npm run setup:model e riprova.',
   'model-error': 'Il modello italiano non è stato caricato o si è interrotto. Riprova.',
   'missing-device-api': 'Questo browser non offre la condivisione audio. Prova Chrome o Edge su computer oppure usa la sorgente esterna.',
-  'missing-microphone-api': 'Il microfono non è disponibile. Apri Mattarellum in un browser compatibile tramite localhost.',
+  'missing-microphone-api': 'Il microfono non è disponibile. Apri Un sorso alla nazione in un browser compatibile tramite localhost.',
   'missing-audio-track': 'La sorgente selezionata non condivide l’audio. Seleziona una scheda e spunta «Condividi audio».',
   'source-ended': 'La sorgente audio è stata scollegata o la condivisione è terminata.',
   'processing-error': 'L’elaborazione dell’audio si è interrotta. Riprova.',
@@ -75,7 +77,6 @@ let editId;
 let deleteId;
 let waveFrame = 0;
 let lastWavePaint = -Infinity;
-let rulesThumbGrab = .5;
 
 function read(key) {
   try {
@@ -161,28 +162,45 @@ function showError(message) {
   error.hidden = !message;
 }
 
-function updateRulesScroll() {
-  const { scrollTop, scrollHeight, clientHeight } = rulesList;
-  const maxScroll = scrollHeight - clientHeight;
-  rulesRail.hidden = maxScroll <= 0;
-  if (rulesRail.hidden) return;
+function attachScrollbar(list, rail) {
+  const thumb = rail.firstElementChild;
+  let grabPoint = .5;
 
-  const height = Math.min(clientHeight, Math.max(28, clientHeight ** 2 / scrollHeight));
-  const progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
-  rulesThumb.style.height = height + 'px';
-  rulesThumb.style.transform = 'translateY(' + progress * (clientHeight - height) + 'px)';
-}
+  function update() {
+    const { scrollTop, scrollHeight, clientHeight } = list;
+    const maxScroll = scrollHeight - clientHeight;
+    rail.hidden = maxScroll <= 0;
+    if (rail.hidden) return;
 
-function moveRulesThumb(event) {
-  if (!rulesRail.hasPointerCapture(event.pointerId)) return;
+    const height = Math.min(clientHeight, Math.max(28, clientHeight ** 2 / scrollHeight));
+    const progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
+    thumb.style.height = height + 'px';
+    thumb.style.transform = 'translateY(' + progress * (clientHeight - height) + 'px)';
+  }
 
-  const rail = rulesRail.getBoundingClientRect();
-  const thumbHeight = rulesThumb.getBoundingClientRect().height;
-  const travel = rail.height - thumbHeight;
-  if (travel <= 0) return;
+  function moveThumb(event) {
+    if (!rail.hasPointerCapture(event.pointerId)) return;
+    const track = rail.getBoundingClientRect();
+    const thumbHeight = thumb.getBoundingClientRect().height;
+    const travel = track.height - thumbHeight;
+    if (travel <= 0) return;
 
-  const offset = event.clientY - rail.top - thumbHeight * rulesThumbGrab;
-  rulesList.scrollTop = offset / travel * (rulesList.scrollHeight - rulesList.clientHeight);
+    const offset = event.clientY - track.top - thumbHeight * grabPoint;
+    list.scrollTop = offset / travel * (list.scrollHeight - list.clientHeight);
+  }
+
+  list.addEventListener('scroll', update, { passive: true });
+  rail.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    const bounds = thumb.getBoundingClientRect();
+    grabPoint = event.target === thumb ? (event.clientY - bounds.top) / bounds.height : .5;
+    rail.setPointerCapture(event.pointerId);
+    moveThumb(event);
+  });
+  rail.addEventListener('pointermove', moveThumb);
+  new ResizeObserver(update).observe(list);
+  return update;
 }
 
 function ruleAction(icon, label, action) {
@@ -317,6 +335,8 @@ function celebrate(hits, isDemo) {
   byId('hit-count').textContent = hitCount;
   byId('history-empty').hidden = true;
   byId('clear').hidden = false;
+  historyScroll.hidden = false;
+  updateHistoryScroll();
 }
 
 function displayText(text) {
@@ -441,16 +461,6 @@ rulesSearch.addEventListener('input', () => {
   renderRules();
   rulesList.scrollTop = 0;
 });
-rulesList.addEventListener('scroll', updateRulesScroll, { passive: true });
-rulesRail.addEventListener('pointerdown', (event) => {
-  if (!event.isPrimary || event.button !== 0) return;
-  event.preventDefault();
-  const thumb = rulesThumb.getBoundingClientRect();
-  rulesThumbGrab = event.target === rulesThumb ? (event.clientY - thumb.top) / thumb.height : .5;
-  rulesRail.setPointerCapture(event.pointerId);
-  moveRulesThumb(event);
-});
-rulesRail.addEventListener('pointermove', moveRulesThumb);
 add.addEventListener('click', () => openRule());
 byId('close').addEventListener('click', () => dialog.close());
 byId('confirm-delete').addEventListener('click', () => {
@@ -482,6 +492,8 @@ byId('clear').addEventListener('click', () => {
   byId('hit-count').textContent = '0';
   byId('history-empty').hidden = false;
   byId('clear').hidden = true;
+  historyScroll.hidden = true;
+  updateHistoryScroll();
 });
 
 const preferredSource = read(sourceStorage);
@@ -499,6 +511,5 @@ function limitRulesHeight() {
 
 limitRulesHeight();
 new ResizeObserver(limitRulesHeight).observe(control, { box: 'border-box' });
-new ResizeObserver(updateRulesScroll).observe(rulesList);
 
 setTimeout(() => { void loadModel().catch(() => {}); }, 0);
