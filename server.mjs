@@ -1,6 +1,7 @@
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { loadVoskBundle } from './scripts/vosk-bundle.mjs';
 
 const files = {
   '/': ['index.html', 'text/html'],
@@ -11,11 +12,12 @@ const files = {
   '/audio-worklet.js': ['audio-worklet.js', 'text/javascript'],
   '/rules.js': ['rules.js', 'text/javascript'],
   '/style.css': ['style.css', 'text/css'],
-  '/vosk.js': ['../node_modules/vosk-browser/dist/vosk.js', 'text/javascript'],
+  '/vosk.js': [null, 'text/javascript'],
   '/models/italian.tar.gz': ['models/italian.tar.gz', 'application/gzip'],
 };
 
 const port = Number(process.env.PORT ?? 3210);
+const voskBundle = await loadVoskBundle();
 
 createServer(async (request, response) => {
   const path = request.url.split('?')[0];
@@ -31,10 +33,10 @@ createServer(async (request, response) => {
   }
 
   const [name, type] = entry;
-  const file = new URL(name, new URL('./public/', import.meta.url));
-  let size;
+  const file = name && new URL(name, new URL('./public/', import.meta.url));
+  let size = voskBundle.length;
   try {
-    size = (await stat(file)).size;
+    if (file) size = (await stat(file)).size;
   } catch {
     response.writeHead(404).end();
     return;
@@ -53,7 +55,11 @@ createServer(async (request, response) => {
     return;
   }
 
-  createReadStream(file).on('error', () => response.destroy()).pipe(response);
+  if (file) {
+    createReadStream(file).on('error', () => response.destroy()).pipe(response);
+  } else {
+    response.end(voskBundle);
+  }
 }).listen(port, '127.0.0.1', () => {
   console.log(`Un sorso alla nazione è in ascolto su http://127.0.0.1:${port}`);
 });
