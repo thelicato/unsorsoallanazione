@@ -31,7 +31,13 @@ button:disabled { cursor: default; opacity: .58; }
 button:focus-visible, input:focus-visible { outline: 3px solid #6f40c1; outline-offset: 4px; }
 [hidden] { display: none !important; }
 .shell { width: min(1050px, calc(100% - 64px)); margin-inline: auto; }
-main { padding-bottom: 48px; }
+.site-footer {
+  padding-block: 24px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.site-footer a { color: inherit; font-weight: 750; text-underline-offset: .15em; }
 .masthead-inner { min-height: 126px; padding-block: 16px; display: flex; justify-content: space-between; align-items: center; gap: 18px; }
 
 .brand {
